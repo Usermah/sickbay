@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hospital Bed Allocation — Sick Bay ABU Zaria</title>
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Simple Icons (optional) -->
+  <style>
+    /* Small extra polish */
+    .glass { background: rgba(255,255,255,0.6); backdrop-filter: blur(6px); }
+    .bed-card { transition: transform .12s ease, box-shadow .12s ease; }
+    .bed-card:hover { transform: translateY(-6px); box-shadow: 0 8px 30px rgba(2,6,23,0.12); }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-sky-50 text-slate-800 min-h-screen font-sans">
+
+  <!-- Login screen (simple) -->
+  <div id="loginView" class="min-h-screen flex items-center justify-center">
+    <div class="w-full max-w-md p-6 glass rounded-2xl shadow-lg">
+      <div class="flex items-center gap-4 mb-6">
+        <div class="p-3 rounded-lg bg-sky-600 text-white">
+          <!-- Hospital Icon -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M5 21h14a2 2 0 002-2V7L12 3 3 7v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-2xl font-semibold">Sick Bay — ABU Zaria</h1>
+          <p class="text-sm text-slate-600">Hospital Bed Allocation System — Admin Login</p>
+        </div>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700">Email</label>
+          <input required type="email" id="email" class="w-full mt-1 px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-300" placeholder="admin@sickbay.abu" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700">Password</label>
+          <input required type="password" id="password" class="w-full mt-1 px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-300" placeholder="••••••••" />
+        </div>
+        <div class="flex items-center justify-between">
+          <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" class="rounded"/> Remember me</label>
+          <a href="#" class="text-sm text-sky-600 hover:underline">Forgot?</a>
+        </div>
+        <div>
+          <button type="submit" class="w-full py-2 px-4 bg-sky-600 text-white rounded-lg font-medium hover:bg-sky-700">Sign in</button>
+        </div>
+      </form>
+      <p class="mt-4 text-xs text-slate-500">Demo credentials: <strong>admin@abu.edu</strong> / <strong>password</strong></p>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="appView" class="hidden min-h-screen">
+    <div class="flex h-screen">
+      <!-- Sidebar -->
+      <aside class="w-72 bg-white/80 border-r border-slate-200 p-6 hidden md:block">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="p-3 rounded-lg bg-sky-600 text-white">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M5 21h14a2 2 0 002-2V7L12 3 3 7v12a2 2 0 002 2z"/></svg>
+          </div>
+          <div>
+            <h2 class="text-lg font-semibold">Sick Bay Admin</h2>
+            <p class="text-sm text-slate-500">ABU Zaria — Bed Management</p>
+          </div>
+        </div>
+
+        <nav class="space-y-1 text-sm">
+          <button class="w-full text-left p-3 rounded-lg hover:bg-slate-50 flex items-center gap-3 active:bg-slate-100" onclick="showSection('overview')">
+            <svg class="h-5 w-5 text-sky-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 6h18M3 14h18M3 18h18"/></svg>
+            Dashboard
+          </button>
+          <button class="w-full text-left p-3 rounded-lg hover:bg-slate-50 flex items-center gap-3" onclick="showSection('allocate')">
+            <svg class="h-5 w-5 text-sky-600" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3"/></svg>
+            Allocate Bed
+          </button>
+          <button class="w-full text-left p-3 rounded-lg hover:bg-slate-50 flex items-center gap-3" onclick="showSection('patients')">
+            <svg class="h-5 w-5 text-sky-600" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A9 9 0 1118.879 6.196 9 9 0 015.121 17.804z"/></svg>
+            Patients
+          </button>
+        </nav>
+
+        <div class="mt-6 border-t pt-4 text-xs text-slate-600">
+          <p>Last sync: <span id="lastSync">—</span></p>
+          <p class="mt-2">Version: <strong>1.0.0</strong></p>
+        </div>
+      </aside>
+
+      <!-- Content -->
+      <div class="flex-1 p-6 overflow-auto">
+        <!-- Top bar -->
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-4">
+            <button class="md:hidden p-2 rounded-lg bg-white shadow" onclick="toggleSidebar()">☰</button>
+            <h1 class="text-2xl font-semibold">Dashboard</h1>
+            <p class="text-sm text-slate-500">Bed Allocation Overview</p>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <div class="relative">
+              <input id="searchInput" oninput="renderBeds()" placeholder="Search patient or bed..." class="px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-sky-300" />
+            </div>
+            <button class="px-4 py-2 bg-sky-600 text-white rounded-lg" onclick="openAllocateModal()">New Admission</button>
+            <div class="flex items-center gap-3">
+              <img src="https://avatars.dicebear.com/api/initials/ABU.svg" class="w-9 h-9 rounded-full" alt="avatar" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Overview cards -->
+        <section id="overview" class="space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="p-4 bg-white rounded-2xl shadow-sm">
+              <p class="text-sm text-slate-500">Total Beds</p>
+              <div class="flex items-center justify-between mt-2">
+                <h3 id="totalBeds" class="text-2xl font-bold">—</h3>
+                <div class="text-xs text-green-600">Healthy</div>
+              </div>
+            </div>
+            <div class="p-4 bg-white rounded-2xl shadow-sm">
+              <p class="text-sm text-slate-500">Occupied</p>
+              <h3 id="occupiedBeds" class="text-2xl font-bold mt-2">—</h3>
+            </div>
+            <div class="p-4 bg-white rounded-2xl shadow-sm">
+              <p class="text-sm text-slate-500">Available</p>
+              <h3 id="availableBeds" class="text-2xl font-bold mt-2">—</h3>
+            </div>
+            <div class="p-4 bg-white rounded-2xl shadow-sm">
+              <p class="text-sm text-slate-500">Pending Requests</p>
+              <h3 id="pendingRequests" class="text-2xl font-bold mt-2">0</h3>
+            </div>
+          </div>
+
+          <!-- Bed grid -->
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-lg font-semibold">Beds</h2>
+              <div class="text-sm text-slate-500">Filter by ward: 
+                <select id="wardFilter" onchange="renderBeds()" class="ml-2 px-2 py-1 rounded border">
+                  <option value="all">All</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="bedsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              <!-- bed cards inserted by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- Allocate Section -->
+        <section id="allocate" class="hidden">
+          <div class="bg-white p-6 rounded-2xl shadow-sm">
+            <h2 class="text-xl font-semibold mb-2">Allocate Bed</h2>
+            <p class="text-sm text-slate-500 mb-4">Quick allocation interface</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm text-slate-700">Select Bed</label>
+                <select id="selectBed" class="w-full mt-1 px-3 py-2 rounded-lg border" onchange="previewBedSelection()"></select>
+              </div>
+              <div>
+                <label class="block text-sm text-slate-700">Patient Name</label>
+                <input id="allocPatientName" class="w-full mt-1 px-3 py-2 rounded-lg border" placeholder="Full name" />
+              </div>
+            </div>
+            <div class="mt-4 flex gap-2">
+              <button class="px-4 py-2 bg-sky-600 text-white rounded-lg" onclick="allocateSelectedBed()">Allocate</button>
+              <button class="px-4 py-2 bg-slate-100 rounded-lg" onclick="showSection('overview')">Cancel</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Patients -->
+        <section id="patients" class="hidden">
+          <div class="bg-white p-6 rounded-2xl shadow-sm">
+            <h2 class="text-xl font-semibold mb-2">Patients</h2>
+            <p class="text-sm text-slate-500 mb-4">List of currently admitted patients</p>
+            <div id="patientsList" class="space-y-3">
+              <!-- JS inserts rows -->
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Modals -->
+  <div id="allocModal" class="fixed inset-0 flex items-center justify-center bg-black/40 hidden z-50">
+    <div class="w-full max-w-2xl p-6 bg-white rounded-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-semibold">New Admission</h3>
+        <button onclick="closeAllocateModal()" class="text-slate-500">✕</button>
+      </div>
+
+      <form id="admissionForm" onsubmit="handleAdmission(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="text-sm">Patient Name</label>
+          <input id="patientName" required class="w-full mt-1 px-3 py-2 rounded-lg border" />
+        </div>
+        <div>
+          <label class="text-sm">Age</label>
+          <input id="patientAge" type="number" min="0" class="w-full mt-1 px-3 py-2 rounded-lg border" />
+        </div>
+        <div>
+          <label class="text-sm">Gender</label>
+          <select id="patientGender" class="w-full mt-1 px-3 py-2 rounded-lg border">
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-sm">Ward</label>
+          <select id="patientWard" class="w-full mt-1 px-3 py-2 rounded-lg border">
+            <!-- wards auto-filled -->
+          </select>
+        </div>
+        <div class="md:col-span-2">
+          <label class="text-sm">Notes</label>
+          <textarea id="patientNotes" class="w-full mt-1 px-3 py-2 rounded-lg border" rows="3"></textarea>
+        </div>
+        <div class="md:col-span-2 flex justify-end gap-2">
+          <button type="button" class="px-4 py-2 bg-slate-100 rounded-lg" onclick="closeAllocateModal()">Cancel</button>
+          <button type="submit" class="px-4 py-2 bg-sky-600 text-white rounded-lg">Admit & Allocate</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Small script: sample data + behaviour -->
+  <script>
+    // Sample dataset (replace with your API later)
+    const state = {
+      wards: [
+        { id: 'A', name: 'Ward A' },
+        { id: 'B', name: 'Ward B' },
+        { id: 'C', name: 'Isolation' }
+      ],
+      beds: [],
+      patients: []
+    };
+
+    // initialize beds (20 beds across wards)
+    function seedBeds(){
+      const beds = [];
+      let id = 1;
+      for(const w of state.wards){
+        for(let i=0;i<8;i++){
+          beds.push({ id: 'BED-'+id, ward: w.id, label: `${w.id}-${i+1}`, status: 'available', patientId: null });
+          id++;
+        }
+      }
+      // mark some occupied
+      beds[2].status = 'occupied'; beds[2].patientId = 'P-1';
+      beds[7].status = 'occupied'; beds[7].patientId = 'P-2';
+      state.beds = beds;
+
+      // sample patients
+      state.patients = [
+        { id: 'P-1', name: 'Aisha Musa', age: 34, gender: 'Female', notes: 'Diabetic', bedId: beds[2].id },
+        { id: 'P-2', name: 'Ibrahim Bello', age: 50, gender: 'Male', notes: 'Follow-up', bedId: beds[7].id }
+      ];
+
+      // reflect patient links
+      for(const p of state.patients){
+        const b = state.beds.find(x=>x.id===p.bedId);
+        if(b){ b.status='occupied'; b.patientId = p.id; }
+      }
+    }
+
+    // render functions
+    function updateStats(){
+      const total = state.beds.length;
+      const occupied = state.beds.filter(b=>b.status==='occupied').length;
+      const available = total - occupied;
+      document.getElementById('totalBeds').textContent = total;
+      document.getElementById('occupiedBeds').textContent = occupied;
+      document.getElementById('availableBeds').textContent = available;
+      document.getElementById('pendingRequests').textContent = 0;
+      document.getElementById('lastSync').textContent = new Date().toLocaleString();
+
+      // populate ward filter and selects
+      const wardFilter = document.getElementById('wardFilter');
+      const selectBed = document.getElementById('selectBed');
+      const patientWard = document.getElementById('patientWard');
+
+      wardFilter.innerHTML = '<option value="all">All</option>' + state.wards.map(w=>`<option value="${w.id}">${w.name}</option>`).join('');
+      patientWard.innerHTML = state.wards.map(w=>`<option value="${w.id}">${w.name}</option>`).join('');
+
+      selectBed.innerHTML = '<option value="">-- Choose a bed --</option>' + state.beds.map(b=>`<option value="${b.id}">${b.label} — ${b.ward} — ${b.status}</option>`).join('');
+    }
+
+    function renderBeds(){
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const ward = document.getElementById('wardFilter')?.value || 'all';
+      const grid = document.getElementById('bedsGrid');
+      grid.innerHTML = '';
+
+      const filtered = state.beds.filter(b => {
+        if(ward!=='all' && b.ward !== ward) return false;
+        if(!q) return true;
+        const pat = state.patients.find(p=>p.id===b.patientId);
+        return b.id.toLowerCase().includes(q) || b.label.toLowerCase().includes(q) || (pat && (pat.name.toLowerCase().includes(q) || pat.id.toLowerCase().includes(q)));
+      });
+
+      for(const b of filtered){
+        const pat = state.patients.find(p=>p.id===b.patientId);
+        const el = document.createElement('div');
+        el.className = 'bed-card bg-white p-4 rounded-2xl border flex flex-col gap-3';
+        el.innerHTML = `
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-sm text-slate-500">${b.label} <span class="ml-2 text-xs px-2 py-1 rounded-full bg-slate-100">${b.ward}</span></p>
+              <h3 class="text-lg font-semibold mt-1">${b.id}</h3>
+            </div>
+            <div class="text-right">
+              ${b.status==='available' ? '<span class="text-green-600 font-semibold">Available</span>' : '<span class="text-red-600 font-semibold">Occupied</span>'}
+            </div>
+          </div>
+          <div class="text-sm text-slate-600">
+            ${pat ? `<strong>${pat.name}</strong> — ${pat.age} y<br/><em>${pat.notes}</em>` : 'No patient assigned'}
+          </div>
+          <div class="mt-2 flex items-center justify-between">
+            <div class="text-xs text-slate-500">Updated: ${new Date().toLocaleTimeString()}</div>
+            <div class="flex gap-2">
+              ${b.status==='available' ? `<button class="px-3 py-1 rounded-lg bg-sky-600 text-white text-xs" onclick="openAllocateModal('${b.id}')">Allocate</button>` : `<button class="px-3 py-1 rounded-lg bg-yellow-100 text-xs" onclick="viewPatient('${b.patientId}')">View</button>`}
+              ${b.status==='occupied' ? `<button class="px-3 py-1 rounded-lg bg-red-100 text-xs" onclick="discharge('${b.id}')">Discharge</button>` : ''}
+            </div>
+          </div>
+        `;
+        grid.appendChild(el);
+      }
+    }
+
+    function renderPatients(){
+      const list = document.getElementById('patientsList');
+      list.innerHTML = '';
+      for(const p of state.patients){
+        const el = document.createElement('div');
+        el.className = 'p-3 border rounded-lg flex items-center justify-between gap-4';
+        el.innerHTML = `
+          <div>
+            <div class="font-semibold">${p.name} <span class="text-xs text-slate-500">(${p.id})</span></div>
+            <div class="text-sm text-slate-500">Age ${p.age} • ${p.gender} • Bed: ${p.bedId}</div>
+          </div>
+          <div class="flex gap-2">
+            <button class="px-3 py-1 rounded-lg bg-sky-50 text-sky-600 text-sm" onclick="viewPatient('${p.id}')">Details</button>
+            <button class="px-3 py-1 rounded-lg bg-red-50 text-red-600 text-sm" onclick="dischargeByPatient('${p.id}')">Discharge</button>
+          </div>
+        `;
+        list.appendChild(el);
+      }
+    }
+
+    // interactions
+    function showSection(id){
+      document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));
+      const el = document.getElementById(id);
+      if(el) el.classList.remove('hidden');
+    }
+
+    function openAllocateModal(bedId=''){
+      document.getElementById('allocModal').classList.remove('hidden');
+      if(bedId){
+        const selectBed = document.getElementById('selectBed');
+        selectBed.value = bedId;
+      }
+    }
+    function closeAllocateModal(){ document.getElementById('allocModal').classList.add('hidden'); }
+
+    function handleAdmission(e){
+      e.preventDefault();
+      const name = document.getElementById('patientName').value.trim();
+      const age = document.getElementById('patientAge').value || '?';
+      const gender = document.getElementById('patientGender').value;
+      const ward = document.getElementById('patientWard').value;
+      const notes = document.getElementById('patientNotes').value;
+
+      // find first available in ward
+      const bed = state.beds.find(b=>b.ward===ward && b.status==='available');
+      if(!bed){ alert('No available bed in selected ward'); return; }
+      const pid = 'P-'+(state.patients.length+1);
+      const patient = { id: pid, name, age, gender, notes, bedId: bed.id };
+      state.patients.push(patient);
+      bed.status='occupied'; bed.patientId = pid;
+      updateStats(); renderBeds(); renderPatients(); closeAllocateModal();
+      document.getElementById('admissionForm').reset();
+    }
+
+    function allocateSelectedBed(){
+      const bid = document.getElementById('selectBed').value;
+      const pname = document.getElementById('allocPatientName').value.trim();
+      if(!bid || !pname){ alert('Please choose a bed and enter patient name'); return; }
+      const bed = state.beds.find(b=>b.id===bid);
+      if(!bed || bed.status!=='available'){ alert('Bed not available'); return; }
+      const pid = 'P-'+(state.patients.length+1);
+      const patient = { id: pid, name: pname, age: '?', gender: '?', notes: '', bedId: bid };
+      state.patients.push(patient);
+      bed.status='occupied'; bed.patientId = pid;
+      updateStats(); renderBeds(); renderPatients();
+      document.getElementById('allocPatientName').value='';
+      showSection('overview');
+    }
+
+    function viewPatient(pid){
+      const p = state.patients.find(x=>x.id===pid);
+      if(!p){ alert('Patient not found'); return; }
+      alert(`${p.name}\nID: ${p.id}\nAge: ${p.age}\nGender: ${p.gender}\nBed: ${p.bedId}\nNotes: ${p.notes}`);
+    }
+
+    function discharge(bid){
+      if(!confirm('Confirm discharge of patient in this bed?')) return;
+      const bed = state.beds.find(b=>b.id===bid);
+      if(bed && bed.patientId){
+        const pid = bed.patientId;
+        bed.patientId = null; bed.status='available';
+        const idx = state.patients.findIndex(p=>p.id===pid);
+        if(idx>-1) state.patients.splice(idx,1);
+        updateStats(); renderBeds(); renderPatients();
+      }
+    }
+    function dischargeByPatient(pid){
+      if(!confirm('Confirm discharge?')) return;
+      const pidx = state.patients.findIndex(x=>x.id===pid);
+      if(pidx>-1){
+        const bedId = state.patients[pidx].bedId;
+        const bed = state.beds.find(b=>b.id===bedId);
+        if(bed){ bed.status='available'; bed.patientId=null; }
+        state.patients.splice(pidx,1);
+        updateStats(); renderBeds(); renderPatients();
+      }
+    }
+
+    function previewBedSelection(){ /* placeholder for future */ }
+
+    function toggleSidebar(){ document.querySelector('aside').classList.toggle('hidden'); }
+
+    // Login flow (demo only)
+    document.getElementById('loginForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      // demo check
+      const em = document.getElementById('email').value;
+      const pw = document.getElementById('password').value;
+      // simplistic demo guard
+      if(em && pw){
+        document.getElementById('loginView').classList.add('hidden');
+        document.getElementById('appView').classList.remove('hidden');
+        initializeApp();
+      } else alert('Enter credentials');
+    });
+
+    function initializeApp(){
+      seedBeds(); updateStats(); renderBeds(); renderPatients(); showSection('overview');
+    }
+
+    // auto-initialize if already logged (dev)
+    // initializeApp();
+
+  </script>
+</body>
+</html>
